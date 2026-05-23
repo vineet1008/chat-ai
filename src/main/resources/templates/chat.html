@@ -4,105 +4,257 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat AI</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-900 text-gray-100 h-screen flex flex-col justify-between">
 
-<header class="bg-gray-800 p-4 shadow-md text-center border-b border-gray-700">
-    <h1 class="text-xl font-bold tracking-wide text-blue-400">🤖 Chat with AI</h1>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 10px;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e293b, #0f172a);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .typing span {
+            animation: blink 1.4s infinite both;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes blink {
+            0% { opacity: .2; }
+            20% { opacity: 1; }
+            100% { opacity: .2; }
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col text-white overflow-hidden">
+
+<!-- Header -->
+<header class="glass border-b border-white/10 shadow-lg px-6 py-4 flex items-center justify-between">
+
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg">
+            <span class="text-xl">🤖</span>
+        </div>
+
+        <div>
+            <h1 class="text-xl font-bold tracking-wide">
+                Chat AI
+            </h1>
+            <p class="text-xs text-gray-400">
+                Spring Boot + Thymeleaf + AI Assistant
+            </p>
+        </div>
+    </div>
+
+    <div class="hidden md:flex items-center gap-2">
+        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+        <span class="text-sm text-gray-300">Online</span>
+    </div>
+
 </header>
 
-<main id="chat-window" class="flex-1 overflow-y-auto p-4 space-y-4 max-w-4xl w-full mx-auto">
+<!-- Chat Area -->
+<main id="chat-window"
+      class="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6 max-w-5xl mx-auto w-full">
 
-    <div class="flex items-start gap-3 bg-gray-800 p-4 rounded-lg border border-gray-700 shadow-sm max-w-[85%]">
-        <div class="bg-blue-600 text-white rounded-full p-2 font-bold text-xs">AI</div>
-        <div>
-            <p class="text-sm font-semibold text-blue-400">Chat with AI</p>
-            <p class="text-sm mt-1">Hello! Your Java 8 Spring Boot app is connected. Ask me anything!</p>
+    <!-- Welcome Message -->
+    <div class="flex gap-4 items-start">
+
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg">
+            🤖
         </div>
+
+        <div class="glass border border-white/10 rounded-3xl rounded-tl-md p-5 max-w-2xl shadow-xl">
+            <p class="font-semibold text-cyan-300 mb-2">
+                Chat AI Assistant
+            </p>
+
+            <p class="text-gray-200 leading-relaxed">
+                Hello 👋 Your Java 8 Spring Boot application is connected successfully.
+                Ask me anything about Java, Spring Boot
+            </p>
+        </div>
+
     </div>
 
 </main>
 
-<footer class="bg-gray-800 p-4 border-t border-gray-700">
-    <div class="max-w-4xl w-full mx-auto">
-        <form id="chat-form" class="flex gap-3">
-            <input type="text" id="user-prompt" name="prompt" required autocomplete="off"
-                   placeholder="Type your question here..."
-                   class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-500 placeholder-gray-400 text-white">
-            <button type="submit" id="send-btn"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-lg text-sm transition duration-200 shadow-md">
+<!-- Footer -->
+<footer class="p-4 border-t border-white/10 glass">
+
+    <div class="max-w-5xl mx-auto">
+
+        <form id="chat-form" class="flex items-center gap-3">
+
+            <!-- Input -->
+            <div class="flex-1 relative">
+
+                <input
+                        type="text"
+                        id="user-prompt"
+                        name="prompt"
+                        required
+                        autocomplete="off"
+                        placeholder="Ask anything..."
+                        class="w-full bg-slate-800/70 border border-slate-700 text-white rounded-2xl py-4 px-5 pr-14 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition duration-300 placeholder-gray-400"
+                />
+
+                <!-- AI Icon -->
+                <div class="absolute right-4 top-1/2 -translate-y-1/2 text-cyan-400">
+                    ✨
+                </div>
+
+            </div>
+
+            <!-- Send Button -->
+            <button
+                    type="submit"
+                    id="send-btn"
+                    class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:scale-105 active:scale-95 transition-all duration-300 px-6 py-4 rounded-2xl font-semibold shadow-lg shadow-cyan-500/20"
+            >
                 Send
             </button>
+
         </form>
+
     </div>
+
 </footer>
 
 <script>
-    document.getElementById('chat-form').addEventListener('submit', function(e) {
-        e.preventDefault(); // Stop standard page reload
+
+    const chatForm = document.getElementById('chat-form');
+
+    chatForm.addEventListener('submit', function (e) {
+
+        e.preventDefault();
 
         const inputField = document.getElementById('user-prompt');
         const promptText = inputField.value.trim();
+
         if (!promptText) return;
 
         const chatWindow = document.getElementById('chat-window');
         const sendBtn = document.getElementById('send-btn');
 
-        // 1. Append User Bubble to window
-        const userBubble = `
-            <div class="flex items-start gap-3 justify-end max-w-[85%] ml-auto">
-                <div class="bg-gray-700 p-4 rounded-lg shadow-sm">
-                    <p class="text-sm font-semibold text-gray-300 text-right">You</p>
-                    <p class="text-sm mt-1 whitespace-pre-line text-white">${promptText}</p>
+        // USER MESSAGE
+        const userMessage = `
+            <div class="flex justify-end">
+                <div class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-3xl rounded-br-md px-5 py-4 max-w-2xl shadow-lg">
+                    <p class="text-sm leading-relaxed whitespace-pre-line">${promptText}</p>
                 </div>
-            </div>`;
-        chatWindow.insertAdjacentHTML('beforeend', userBubble);
+            </div>
+        `;
 
-        // Clear prompt input box and set loading state
+        chatWindow.insertAdjacentHTML('beforeend', userMessage);
+
         inputField.value = '';
+
         sendBtn.disabled = true;
-        sendBtn.innerText = 'Thinking...';
+        sendBtn.innerHTML = '...';
+
         chatWindow.scrollTop = chatWindow.scrollHeight;
 
-        // 2. Prepare a temporary placeholder for AI response
+        // AI Typing Placeholder
         const aiResponseId = 'ai-' + Date.now();
-        const aiBubblePlaceholder = `
-            <div class="flex items-start gap-3 bg-gray-800 p-4 rounded-lg border border-gray-700 shadow-sm max-w-[85%] animate-pulse">
-                <div class="bg-blue-600 text-white rounded-full p-2 font-bold text-xs">AI</div>
-                <div>
-                    <p class="text-sm font-semibold text-blue-400">DeepSeek</p>
-                    <p id="${aiResponseId}" class="text-sm mt-1 italic text-gray-400">Typing...</p>
+
+        const aiTyping = `
+            <div class="flex gap-4 items-start">
+
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg">
+                    🤖
                 </div>
-            </div>`;
-        chatWindow.insertAdjacentHTML('beforeend', aiBubblePlaceholder);
+
+                <div class="glass border border-white/10 rounded-3xl rounded-tl-md px-5 py-4 max-w-2xl shadow-xl">
+
+                    <p class="font-semibold text-cyan-300 mb-2">
+                        AI Assistant
+                    </p>
+
+                    <div id="${aiResponseId}" class="typing text-gray-300">
+                        <span>.</span>
+                        <span>.</span>
+                        <span>.</span>
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+        chatWindow.insertAdjacentHTML('beforeend', aiTyping);
+
         chatWindow.scrollTop = chatWindow.scrollHeight;
 
-        // 3. Send Request to your Controller Endpoint (/ai/ask)
+        // API CALL
         fetch('/ai/ask?prompt=' + encodeURIComponent(promptText))
+
             .then(response => {
-                if (!response.ok) throw new Error('Network error or server-side exception');
+
+                if (!response.ok) {
+                    throw new Error('Server Error');
+                }
+
                 return response.text();
             })
-            .then(aiTextResponse => {
-                // Update content and remove loading state indicators
+
+            .then(aiResponse => {
+
                 const responseElement = document.getElementById(aiResponseId);
-                responseElement.innerText = aiTextResponse;
-                responseElement.classList.remove('italic', 'text-gray-400');
-                responseElement.parentElement.parentElement.classList.remove('animate-pulse');
+
+                responseElement.innerHTML = `
+                    <p class="text-gray-100 leading-relaxed whitespace-pre-line">
+                        ${aiResponse}
+                    </p>
+                `;
+
             })
+
             .catch(error => {
+
                 const responseElement = document.getElementById(aiResponseId);
-                responseElement.innerText = "Error: Failed to fetch response. Check server dashboard settings.";
-                responseElement.classList.add('text-red-400');
+
+                responseElement.innerHTML = `
+                    <p class="text-red-400">
+                        Failed to connect with AI service.
+                    </p>
+                `;
+
             })
+
             .finally(() => {
-                // Restore Button State
+
                 sendBtn.disabled = false;
-                sendBtn.innerText = 'Send';
+                sendBtn.innerHTML = 'Send';
+
                 chatWindow.scrollTop = chatWindow.scrollHeight;
+
             });
+
     });
+
 </script>
+
 </body>
 </html>

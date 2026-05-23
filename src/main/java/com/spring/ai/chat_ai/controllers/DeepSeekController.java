@@ -30,7 +30,7 @@ public class DeepSeekController {
         try {
             String aiResponse = this.deepSeekClient.generate(prompt);
             return ResponseEntity.ok(aiResponse);
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Failed to communicate with DeepSeek: " + e.getMessage());
