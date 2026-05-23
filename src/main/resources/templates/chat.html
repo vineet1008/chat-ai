@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 h-screen flex flex-col justify-between">
+
+<header class="bg-gray-800 p-4 shadow-md text-center border-b border-gray-700">
+    <h1 class="text-xl font-bold tracking-wide text-blue-400">🤖 Chat with AI</h1>
+</header>
+
+<main id="chat-window" class="flex-1 overflow-y-auto p-4 space-y-4 max-w-4xl w-full mx-auto">
+
+    <div class="flex items-start gap-3 bg-gray-800 p-4 rounded-lg border border-gray-700 shadow-sm max-w-[85%]">
+        <div class="bg-blue-600 text-white rounded-full p-2 font-bold text-xs">AI</div>
+        <div>
+            <p class="text-sm font-semibold text-blue-400">Chat with AI</p>
+            <p class="text-sm mt-1">Hello! Your Java 8 Spring Boot app is connected. Ask me anything!</p>
+        </div>
+    </div>
+
+</main>
+
+<footer class="bg-gray-800 p-4 border-t border-gray-700">
+    <div class="max-w-4xl w-full mx-auto">
+        <form id="chat-form" class="flex gap-3">
+            <input type="text" id="user-prompt" name="prompt" required autocomplete="off"
+                   placeholder="Type your question here..."
+                   class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-500 placeholder-gray-400 text-white">
+            <button type="submit" id="send-btn"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-lg text-sm transition duration-200 shadow-md">
+                Send
+            </button>
+        </form>
+    </div>
+</footer>
+
+<script>
+    document.getElementById('chat-form').addEventListener('submit', function(e) {
+        e.preventDefault(); // Stop standard page reload
+
+        const inputField = document.getElementById('user-prompt');
+        const promptText = inputField.value.trim();
+        if (!promptText) return;
+
+        const chatWindow = document.getElementById('chat-window');
+        const sendBtn = document.getElementById('send-btn');
+
+        // 1. Append User Bubble to window
+        const userBubble = `
+            <div class="flex items-start gap-3 justify-end max-w-[85%] ml-auto">
+                <div class="bg-gray-700 p-4 rounded-lg shadow-sm">
+                    <p class="text-sm font-semibold text-gray-300 text-right">You</p>
+                    <p class="text-sm mt-1 whitespace-pre-line text-white">${promptText}</p>
+                </div>
+            </div>`;
+        chatWindow.insertAdjacentHTML('beforeend', userBubble);
+
+        // Clear prompt input box and set loading state
+        inputField.value = '';
+        sendBtn.disabled = true;
+        sendBtn.innerText = 'Thinking...';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        // 2. Prepare a temporary placeholder for AI response
+        const aiResponseId = 'ai-' + Date.now();
+        const aiBubblePlaceholder = `
+            <div class="flex items-start gap-3 bg-gray-800 p-4 rounded-lg border border-gray-700 shadow-sm max-w-[85%] animate-pulse">
+                <div class="bg-blue-600 text-white rounded-full p-2 font-bold text-xs">AI</div>
+                <div>
+                    <p class="text-sm font-semibold text-blue-400">DeepSeek</p>
+                    <p id="${aiResponseId}" class="text-sm mt-1 italic text-gray-400">Typing...</p>
+                </div>
+            </div>`;
+        chatWindow.insertAdjacentHTML('beforeend', aiBubblePlaceholder);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        // 3. Send Request to your Controller Endpoint (/ai/ask)
+        fetch('/ai/ask?prompt=' + encodeURIComponent(promptText))
+            .then(response => {
+                if (!response.ok) throw new Error('Network error or server-side exception');
+                return response.text();
+            })
+            .then(aiTextResponse => {
+                // Update content and remove loading state indicators
+                const responseElement = document.getElementById(aiResponseId);
+                responseElement.innerText = aiTextResponse;
+                responseElement.classList.remove('italic', 'text-gray-400');
+                responseElement.parentElement.parentElement.classList.remove('animate-pulse');
+            })
+            .catch(error => {
+                const responseElement = document.getElementById(aiResponseId);
+                responseElement.innerText = "Error: Failed to fetch response. Check server dashboard settings.";
+                responseElement.classList.add('text-red-400');
+            })
+            .finally(() => {
+                // Restore Button State
+                sendBtn.disabled = false;
+                sendBtn.innerText = 'Send';
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            });
+    });
+</script>
+</body>
+</html>
