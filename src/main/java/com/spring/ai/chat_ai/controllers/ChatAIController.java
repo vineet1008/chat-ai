@@ -1,6 +1,6 @@
 package com.spring.ai.chat_ai.controllers;
 
-import com.spring.ai.chat_ai.component.DeepSeekClient;
+import com.spring.ai.chat_ai.component.ChatAIClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -8,16 +8,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.io.IOException;
-
 @Controller
-public class DeepSeekController {
+public class ChatAIController {
 
-    private final DeepSeekClient deepSeekClient;
+    private final ChatAIClient chatAIClient;
 
     // Injecting your custom client bean directly
-    public DeepSeekController(DeepSeekClient deepSeekClient) {
-        this.deepSeekClient = deepSeekClient;
+    public ChatAIController(ChatAIClient chatAIClient) {
+        this.chatAIClient = chatAIClient;
     }
 
     /**
@@ -28,7 +26,7 @@ public class DeepSeekController {
     @ResponseBody
     public ResponseEntity<String> askDeepSeek(@RequestParam("prompt") String prompt) {
         try {
-            String aiResponse = this.deepSeekClient.generate(prompt);
+            String aiResponse = this.chatAIClient.generate(prompt);
             return ResponseEntity.ok(aiResponse);
         } catch (Exception e) {
             e.printStackTrace();

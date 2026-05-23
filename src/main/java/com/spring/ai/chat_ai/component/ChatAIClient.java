@@ -11,21 +11,21 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 @Component
-public class DeepSeekClient {
+public class ChatAIClient {
 
     private final OkHttpClient httpClient;
     private final Gson gson;
 
-    @Value("${deepseek.api-key}")
+    @Value("${ai.api-key}")
     private String apiKey;
 
-    @Value("${deepseek.base-url:https://api.deepseek.com/v1/chat/completions}")
+    @Value("${ai.base-url:https://api.deepseek.com/v1/chat/completions}")
     private String apiUrl;
 
-    @Value("${deepseek.model:deepseek-chat}")
+    @Value("${ai.model:deepseek-chat}")
     private String model;
 
-    public DeepSeekClient() {
+    public ChatAIClient() {
         // Configure OkHttpClient with sensible timeouts for AI generation
         this.httpClient = new OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
